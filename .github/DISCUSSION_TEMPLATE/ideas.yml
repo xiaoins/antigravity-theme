@@ -1,0 +1,46 @@
+title: "[Idea] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Ideas & `Ch18+` Channel Pre-Alignment / 想法提案与 `Ch18+` 通道预对齐**
+        > Welcome to share early concepts, workflow ideas, or `Ch18+` on-demand channel proposals before writing code. / 欢迎在动工前先在此讨论早期想法、体验建议或 `Ch18+` 通道构想。
+        > - Please review [`docs/ROADMAP.md`](https://github.com/RMvdesi/obsidian-prism/blob/main/docs/ROADMAP.md) (especially **Non-Goals** and current **17 channels `Ch2–Ch17`**). / 提问前请先浏览 [`docs/ROADMAP.md`](https://github.com/RMvdesi/obsidian-prism/blob/main/docs/ROADMAP.md) 中的 Non-Goals 与已占用通道表。
+        > - Once an idea is aligned and ready for slot reservation, it can be promoted to a Feature Request Issue. / 方向对齐后可转为 Feature Request Issue 正式领号排期。
+
+  - type: dropdown
+    id: topic_area
+    attributes:
+      label: Direction / 所属方向
+      options:
+        - Optical Craft & Themes / 光学质感与配色主题
+        - Performance & 300Hz Zero-Regression / 性能减负与 300Hz 体验
+        - New Ch18+ On-Demand Channel / 新增 Ch18+ 按需通道构想
+        - Host Compatibility & Platform / 宿主兼容与跨平台安装
+        - Other / 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea_summary
+    attributes:
+      label: Idea & Motivation / 核心想法与痛点
+      description: What experience would this improve, and who benefits most? / 想解决什么问题？对多数用户的价值是什么？
+    validations:
+      required: true
+
+  - type: textarea
+    id: isolation_thoughts
+    attributes:
+      label: Rough Design & Isolation Thoughts / 初步设计与隔离思路
+      description: Could this live as an opt-in `off = 0 B` channel or standalone companion tool without bloating Channel 1? / 能否以默认 `off = 0 B` 按需通道或独立伴侣工具解耦实现，而不侵入 Channel 1？
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: roadmap_ack
+    attributes:
+      label: Alignment Check / 边界确认
+      options:
+        - label: I checked `docs/ROADMAP.md` and confirmed this idea aligns with Obsidian Prism's scope and Non-Goals. / 我已查阅 `docs/ROADMAP.md`，确认该想法符合项目定位与 Non-Goals 边界。
+          required: true

@@ -1,0 +1,90 @@
+area/ui:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'style.css'
+          - 'settings-panel.js'
+          - 'ui-runtime.js'
+          - 'animated-icons.js'
+          - 'conv-aura.js'
+          - 'crystal-prism-core.js'
+          - 'dual-mascot-rig.js'
+          - 'home-ripple-host.js'
+          - 'home-studio-panel.js'
+          - 'host-workbench-enhancer.js'
+          - 'model-glyph-crystal.js'
+          - 'motion-engine.js'
+          - 'prism-rim-canvas.js'
+          - 'ripple-core.js'
+          - 'smooth-caret.js'
+          - 'stream-choreography.js'
+          - 'src/runtime/**'
+          - 'workbench/**'
+
+area/channels:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/channels/**'
+          - 'src/compiler/**'
+          - 'vendor/**'
+          - 'context-menu-btw.js'
+          - 'pulse-vial-bridge.js'
+          - 'usage-core.js'
+          - 'vial-core.js'
+
+area/daemon:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'cdp.js'
+          - 'inject.js'
+          - 'remove.js'
+          - 'src/cdp/**'
+          - 'src/compat/**'
+          - 'src/config/**'
+          - 'src/daemon/**'
+          - 'src/security/**'
+          - 'sidecars/**'
+
+area/installer:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'installer/**'
+          - 'tools/**'
+          - 'src/platform/**'
+          - 'scripts/build-*.mjs'
+          - 'scripts/win/**'
+
+area/i18n:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'i18n-core.js'
+          - 'i18n-locales.js'
+          - 'vendor/host-i18n/**'
+
+type/docs:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '*.md'
+          - 'docs/**'
+          - '.github/**/*.md'
+          - 'CITATION.cff'
+
+type/chore:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/**'
+          - 'scripts/**'
+          - 'test/**'
+          - 'package.json'
+          - 'plugin.json'
+          - 'config.example.json'
+          - '.gitattributes'
+          - '.gitignore'
+
+performance:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/compiler/**'
+          - 'src/runtime/**'
+          - 'scripts/profile-live-perf.mjs'
+          - 'test/gates/bundle-budget.test.mjs'
+          - 'test/gates/performance-fitness.test.mjs'

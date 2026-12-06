@@ -1,0 +1,335 @@
+name: Release Installers
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-windows:
+    if: github.event.repository.private == false
+    runs-on: windows-latest
+    outputs:
+      wgc_sha256: ${{ steps.wgc-trust.outputs.sha256 }}
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      # SignPath preflight validation: fail closed if a stable release tag runs with SIGNPATH_ENABLED!=true,
+      # if required credentials are missing, or if a stable release tag uses an empty/test-signing policy.
+      - name: "[SignPath Preflight] Validate signing configuration"
+        shell: pwsh
+        env:
+          SIGNPATH_ENABLED: ${{ vars.SIGNPATH_ENABLED }}
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_SIGNING_POLICY_SLUG: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          $isStable = -not $env:TAG_NAME.Contains('-')
+          $enabled = if ($null -ne $env:SIGNPATH_ENABLED) { $env:SIGNPATH_ENABLED.Trim().ToLowerInvariant() } else { '' }
+          if ($enabled -ne 'true') {
+            if ($isStable) {
+              Write-Error "Stable release tag '$($env:TAG_NAME)' requires vars.SIGNPATH_ENABLED == 'true' (SignPath signing cannot be skipped for stable releases)."
+              exit 1
+            }
+            Write-Host "Prerelease tag '$($env:TAG_NAME)' with SIGNPATH_ENABLED='$enabled': unsigned prerelease build allowed."
+            exit 0
+          }
+          if ([string]::IsNullOrWhiteSpace($env:SIGNPATH_API_TOKEN)) {
+            Write-Error "SIGNPATH_API_TOKEN secret is required when SIGNPATH_ENABLED=true."
+            exit 1
+          }
+          if ([string]::IsNullOrWhiteSpace($env:SIGNPATH_ORGANIZATION_ID)) {
+            Write-Error "SIGNPATH_ORGANIZATION_ID variable is required when SIGNPATH_ENABLED=true."
+            exit 1
+          }
+          $policy = if ($null -ne $env:SIGNPATH_SIGNING_POLICY_SLUG) { $env:SIGNPATH_SIGNING_POLICY_SLUG.Trim() } else { '' }
+          if ($isStable -and ([string]::IsNullOrWhiteSpace($policy) -or $policy -eq 'test-signing')) {
+            Write-Error "Stable release tag '$($env:TAG_NAME)' requires a non-empty production SIGNPATH_SIGNING_POLICY_SLUG (cannot be empty or 'test-signing')."
+            exit 1
+          }
+          Write-Host "SignPath preflight passed (tag=$($env:TAG_NAME), stable=$isStable)."
+
+      # Optional SignPath Foundation three-step code signing pipeline:
+      # Enable by setting repository variable SIGNPATH_ENABLED=true plus:
+      #   secrets.SIGNPATH_API_TOKEN, vars.SIGNPATH_ORGANIZATION_ID,
+      #   vars.SIGNPATH_PROJECT_SLUG, vars.SIGNPATH_SIGNING_POLICY_SLUG
+      # Critical order:
+      #   1) Build & sign obsidian-prism-wgc-bridge.exe FIRST -> register signed SHA-256 into src/config/dlc-trust-roots.cjs -> package wallpaper-scene-engine DLC;
+      #   2) Build & sign obsidian-prism-watcher.exe;
+      #   3) Build obsidian-prism-installer.exe embedding signed watcher.exe & updated dlc-trust-roots.cjs -> sign installer.exe.
+      - name: Build unsigned obsidian-prism-wgc-bridge.exe
+        run: dotnet publish tools/wgc-scene-bridge/ObsidianPrismWgcBridge.csproj -c Release -r win-x64 -o dist/unsigned/wgc-bridge
+
+      - name: "[SignPath Step 1/6] Upload unsigned wgc-bridge.exe artifact"
+        id: upload-unsigned-wgc-bridge
+        if: ${{ vars.SIGNPATH_ENABLED == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-wgc-bridge
+          path: dist/unsigned/wgc-bridge/obsidian-prism-wgc-bridge.exe
+          retention-days: 1
+      - name: "[SignPath Step 2/6] Sign obsidian-prism-wgc-bridge.exe via SignPath Foundation"
+        if: ${{ vars.SIGNPATH_ENABLED == 'true' }}
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'obsidian-prism' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG_WGC_BRIDGE || vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG || 'initial' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || (contains(github.ref_name, '-') && 'test-signing' || '') }}
+          github-artifact-id: ${{ steps.upload-unsigned-wgc-bridge.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist/signed-wgc-bridge
+      - name: "[SignPath Step 2.5/6] Register signed wgc-bridge.exe SHA-256 into trust roots"
+        id: wgc-trust
+        if: ${{ vars.SIGNPATH_ENABLED == 'true' }}
+        shell: pwsh
+        run: |
+          $raw = node scripts/build-dlc-pack.mjs --register-wgc-exe dist/signed-wgc-bridge/obsidian-prism-wgc-bridge.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $parsed = $raw | ConvertFrom-Json
+          if (-not $parsed.ok -or -not ($parsed.sha256 -match '^[0-9a-f]{64}$')) {
+            Write-Error "Failed to parse registered WGC SHA-256: $raw"
+            exit 1
+          }
+          "sha256=$($parsed.sha256)" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          Write-Host "Registered signed WGC bridge SHA-256: $($parsed.sha256)"
+      - name: "[SignPath Step 2.8/6] Package signed wallpaper-scene-engine DLC archive"
+        if: ${{ vars.SIGNPATH_ENABLED == 'true' }}
+        shell: pwsh
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: node scripts/build-dlc-pack.mjs --pack wallpaper-scene-engine --exe dist/signed-wgc-bridge/obsidian-prism-wgc-bridge.exe --out-dir dist/dlc --release-tag "$env:TAG_NAME"
+
+      # Default unsigned build path (active whenever SignPath Foundation repo variable is not enabled)
+      - name: Stage unsigned obsidian-prism-wgc-bridge.exe (SignPath disabled)
+        if: ${{ vars.SIGNPATH_ENABLED != 'true' }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/signed-wgc-bridge | Out-Null
+          Copy-Item dist/unsigned/wgc-bridge/obsidian-prism-wgc-bridge.exe dist/signed-wgc-bridge/obsidian-prism-wgc-bridge.exe -Force
+      - name: Package unsigned wallpaper-scene-engine DLC archive (SignPath disabled)
+        if: ${{ vars.SIGNPATH_ENABLED != 'true' }}
+        shell: pwsh
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: node scripts/build-dlc-pack.mjs --pack wallpaper-scene-engine --exe dist/signed-wgc-bridge/obsidian-prism-wgc-bridge.exe --out-dir dist/dlc --release-tag "$env:TAG_NAME" --allow-unregistered-dev-exe
+      - name: Build standalone Windows installer (unsigned default)
+        if: ${{ vars.SIGNPATH_ENABLED != 'true' }}
+        run: npm run build:installer
+
+      # Signed watcher.exe & installer.exe (built AFTER src/config/dlc-trust-roots.cjs is updated with signed WGC SHA-256)
+      - name: "[SignPath Step 3/6] Build unsigned watcher.exe"
+        if: ${{ vars.SIGNPATH_ENABLED == 'true' }}
+        run: node scripts/build-installer.mjs --watcher-only --out dist/unsigned/obsidian-prism-watcher.exe
+      - name: "[SignPath Step 3.5/6] Upload unsigned watcher.exe artifact"
+        id: upload-unsigned-watcher
+        if: ${{ vars.SIGNPATH_ENABLED == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-watcher
+          path: dist/unsigned/obsidian-prism-watcher.exe
+          retention-days: 1
+      - name: "[SignPath Step 4/6] Sign watcher.exe via SignPath Foundation"
+        if: ${{ vars.SIGNPATH_ENABLED == 'true' }}
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'obsidian-prism' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG_WATCHER || vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG || 'initial' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || (contains(github.ref_name, '-') && 'test-signing' || '') }}
+          github-artifact-id: ${{ steps.upload-unsigned-watcher.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist/signed-watcher
+      - name: "[SignPath Step 5/6] Build installer.exe embedding signed watcher.exe"
+        if: ${{ vars.SIGNPATH_ENABLED == 'true' }}
+        run: node scripts/build-installer.mjs --prebuilt-watcher dist/signed-watcher/obsidian-prism-watcher.exe --out dist/unsigned/obsidian-prism-installer.exe
+      - name: "[SignPath Step 5.5/6] Upload unsigned installer.exe artifact"
+        id: upload-unsigned-installer
+        if: ${{ vars.SIGNPATH_ENABLED == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-installer
+          path: dist/unsigned/obsidian-prism-installer.exe
+          retention-days: 1
+      - name: "[SignPath Step 6/6] Sign installer.exe via SignPath Foundation"
+        if: ${{ vars.SIGNPATH_ENABLED == 'true' }}
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'obsidian-prism' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG_INSTALLER || vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG || 'initial' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || (contains(github.ref_name, '-') && 'test-signing' || '') }}
+          github-artifact-id: ${{ steps.upload-unsigned-installer.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-installer
+          path: dist/obsidian-prism-installer.exe
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wgc-bridge-exe
+          path: dist/signed-wgc-bridge/obsidian-prism-wgc-bridge.exe
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wallpaper-scene-engine-dlc
+          path: dist/dlc/wallpaper-scene-engine-v*.zip
+
+  build-macos:
+    if: github.event.repository.private == false
+    runs-on: macos-26-intel
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build Universal macOS App & DMG
+        run: node scripts/build-macos.mjs --out dist/Obsidian-Prism-macOS-universal.dmg
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-dmg
+          path: dist/*.dmg
+
+  build-linux:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build portable Linux tarball
+        run: node scripts/build-linux.mjs --out dist/obsidian-prism-linux-portable.tar.gz
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-portable
+          path: dist/obsidian-prism-linux-portable.tar.gz
+
+  publish-release:
+    if: github.event.repository.private == false
+    needs: [build-windows, build-macos, build-linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+      - name: Sync signed WGC bridge SHA-256 into trust roots for plugin zip
+        if: ${{ needs.build-windows.outputs.wgc_sha256 != '' }}
+        env:
+          WGC_SHA256: ${{ needs.build-windows.outputs.wgc_sha256 }}
+        run: node scripts/build-dlc-pack.mjs --register-wgc-sha256 "${WGC_SHA256}"
+      - name: Build plugin zip (stable releases only)
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          if [[ "${TAG_NAME#v}" != *-* ]]; then
+            node scripts/build-agy-dock-zip.mjs --out-dir artifacts/plugin-zip --version "${TAG_NAME#v}"
+          else
+            echo "Prerelease ${TAG_NAME}: skipping plugin zip"
+          fi
+      - name: Generate release notes from CHANGELOG.md
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+          REPO_SLUG: ${{ github.repository }}
+        run: |
+          VERSION="${TAG_NAME#v}"
+          SECTION_BODY="$(awk -v ver="${VERSION}" '
+            {
+              trimmed = $0
+              sub(/^[[:space:]]+/, "", trimmed)
+            }
+            index(trimmed, "## [" ver "]") == 1 || index(trimmed, "## [v" ver "]") == 1 { found=1; next }
+            found && index(trimmed, "## [") == 1 { exit }
+            found { print }
+          ' CHANGELOG.md)"
+
+          {
+            printf '## Obsidian Prism %s\n\n' "${TAG_NAME}"
+            if [ -n "${SECTION_BODY}" ]; then
+              printf '%s\n\n' "${SECTION_BODY}"
+            else
+              printf 'Release %s of Obsidian Prism. See CHANGELOG.md for details.\n\n' "${TAG_NAME}"
+            fi
+            cat <<'EOF'
+          ### Standalone Installers / 独立安装包
+          - **Windows (`x64`)**: `obsidian-prism-installer.exe`
+          - **macOS (`Universal: Apple Silicon + Intel`)**: `Obsidian-Prism-macOS-universal.dmg`
+          - **Linux (`Portable Archive`)**: `obsidian-prism-linux-portable.tar.gz`
+          EOF
+            if [[ "${VERSION}" != *-* ]]; then
+              printf -- '- **Plugin Package (`.zip`)**: `rmvdesi.obsidian-prism-v%s.zip`\n' "${VERSION}"
+            fi
+            printf '\n**Full Changelog**: [CHANGELOG.md](https://github.com/%s/blob/%s/CHANGELOG.md) · [Commits (%s)](https://github.com/%s/commits/%s)\n' \
+              "${REPO_SLUG}" "${TAG_NAME}" "${TAG_NAME}" "${REPO_SLUG}" "${TAG_NAME}"
+          } > release-notes.md
+      - name: Generate SHA256SUMS.txt
+        run: |
+          (
+            cd artifacts
+            shopt -s nullglob
+            FILES=(windows-installer/* macos-dmg/* linux-portable/* wgc-bridge-exe/* wallpaper-scene-engine-dlc/*.zip plugin-zip/*.zip)
+            sha256sum -- "${FILES[@]}" | sed -E 's|^([0-9a-fA-F]{64}  ).*/|\1|' > SHA256SUMS.txt
+          )
+          cat artifacts/SHA256SUMS.txt
+      - name: Create or Update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+          REPO_SLUG: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          shopt -s nullglob
+          ASSETS=(artifacts/windows-installer/* artifacts/macos-dmg/* artifacts/linux-portable/* artifacts/wgc-bridge-exe/* artifacts/wallpaper-scene-engine-dlc/*.zip artifacts/plugin-zip/*.zip artifacts/SHA256SUMS.txt)
+          PRERELEASE_CREATE_ARGS=()
+          PRERELEASE_EDIT_ARGS=(--prerelease=false)
+          if [[ "${TAG_NAME#v}" == *-* ]]; then
+            PRERELEASE_CREATE_ARGS=(--prerelease)
+            PRERELEASE_EDIT_ARGS=(--prerelease)
+          fi
+          if gh release view "${TAG_NAME}" --repo "${REPO_SLUG}" >/dev/null 2>&1; then
+            gh release upload "${TAG_NAME}" \
+              "${ASSETS[@]}" \
+              --clobber \
+              --repo "${REPO_SLUG}"
+            gh release edit "${TAG_NAME}" \
+              --repo "${REPO_SLUG}" \
+              --target "${COMMIT_SHA}" \
+              --title "Obsidian Prism ${TAG_NAME}" \
+              --notes-file release-notes.md \
+              "${PRERELEASE_EDIT_ARGS[@]}"
+          else
+            gh release create "${TAG_NAME}" \
+              --repo "${REPO_SLUG}" \
+              --target "${COMMIT_SHA}" \
+              "${ASSETS[@]}" \
+              --title "Obsidian Prism ${TAG_NAME}" \
+              --notes-file release-notes.md \
+              "${PRERELEASE_CREATE_ARGS[@]}"
+          fi

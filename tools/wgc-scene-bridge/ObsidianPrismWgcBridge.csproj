@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <AssemblyName>obsidian-prism-wgc-bridge</AssemblyName>
+    <RootNamespace>ObsidianPrism.WgcBridge</RootNamespace>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>false</SelfContained>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyTitle>Obsidian Prism WGC Scene Bridge</AssemblyTitle>
+    <Product>Obsidian Prism</Product>
+    <Company>Obsidian Prism Open Source Contributors</Company>
+    <Description>Obsidian Prism Zero-Occlusion WGC Scene Capture Bridge</Description>
+    <Copyright>Copyright (c) 2026 Obsidian Prism Contributors. Licensed under GPL-3.0-only.</Copyright>
+    <Version>1.0.9-beta.5</Version>
+    <FileVersion>1.0.9.5</FileVersion>
+    <AssemblyVersion>1.0.9.5</AssemblyVersion>
+  </PropertyGroup>
+</Project>

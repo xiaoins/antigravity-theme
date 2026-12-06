@@ -1,0 +1,113 @@
+name: Bug Report / 缺陷反馈
+description: Report a rendering, motion, host compatibility, or installer issue in Obsidian Prism / 反馈渲染、动效、宿主兼容或安装器问题
+title: "[Bug] "
+labels: ["type/bug", "status/needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Security & Triage Reminder / 安全与排查提醒**
+        > - **Never paste plaintext API keys (`sk-...`), private gateway URLs, personal tokens, or unredacted private paths.** / **切勿粘贴明文 API Key、私有内网地址、个人令牌或未脱敏私密路径。**
+        > - If Windows AV (e.g. Kaspersky) blocks the `.exe` installer, try the `.exe`-free Node CLI (`npm run install:plugin` or `node inject.js`). / 若卡巴斯基等杀软误报 `.exe` 安装器，可改用免 `.exe` 的 Node CLI 安装。
+        > - Please submit a **new** Bug Report for new issues instead of replying under closed issues. / 遇到新问题请**单开新 Issue**，勿在已关闭旧帖下追报。
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System / 操作系统
+      description: Select your OS and architecture / 请选择你的操作系统
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux
+        - Other / 其他
+    validations:
+      required: true
+
+  - type: input
+    id: antigravity_version
+    attributes:
+      label: Antigravity Host Version / Antigravity 宿主版本
+      description: Check Help -> About in Antigravity (or run `npm run compat:probe`) / 可在 Antigravity 菜单查看或运行 `npm run compat:probe`
+      placeholder: "e.g. 2.35.2"
+    validations:
+      required: true
+
+  - type: input
+    id: prism_version
+    attributes:
+      label: Obsidian Prism Version / Obsidian Prism 版本
+      description: Version shown in Obsidian Prism Settings or `package.json` / 设置面板底栏或 `package.json` 中显示的版本号
+      placeholder: "v1.0.9-beta.5"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install_method
+    attributes:
+      label: Installation Method / 安装方式
+      description: How did you install or sync Obsidian Prism? / 你是如何安装或同步 Obsidian Prism 的？
+      options:
+        - Installer (Windows .exe / macOS .dmg / Linux tarball)
+        - Node CLI (npm run install:plugin / node inject.js)
+        - Git Sync (git pull / repo-sync)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: performance_mode
+    attributes:
+      label: Performance Mode / 性能档位
+      description: Current `performanceMode` setting in Obsidian Prism / 当前设置中的性能模式档位
+      options:
+        - balanced (Default / 默认均衡)
+        - quality (High Quality / 高品质)
+        - performance (Eco / 省电性能)
+        - Unknown / 未确认或未更改
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro_steps
+    attributes:
+      label: Steps to Reproduce / 复现步骤
+      description: Clear, numbered steps to trigger the issue / 请给出可稳定复现的清晰步骤
+      placeholder: |
+        1. Open Antigravity with ...
+        2. Enable / toggle ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Expected vs. Actual Behavior / 预期与实际表现
+      description: What did you expect to happen, and what happened instead? / 预期表现与实际发生的情况分别是什么？
+      placeholder: |
+        - Expected: ...
+        - Actual: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs_screenshots
+    attributes:
+      label: Redacted Logs or Screenshots / 脱敏日志或截图
+      description: Paste sanitized console/daemon logs, `npm run compat:probe` output, or drag screenshots here. Never include secrets. / 请附上脱敏后的控制台/守护日志或截图（严禁含密钥）。
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission Confirmation / 提交前确认
+      options:
+        - label: I have searched existing Issues and Discussions to confirm this is not a duplicate. / 我已搜索现有 Issues 与 Discussions，确认非重复提交。
+          required: true
+        - label: I have tested against the latest release/beta version and verified the issue still reproduces. / 我已使用最新版本实测并确认问题仍可复现。
+          required: true
+        - label: "AI disclosure: if AI helped write or analyze this report, I personally verified every version, step, and log (see `.github/AI_POLICY.md`). / AI 辅助披露声明：若本反馈借助 AI 整理或分析日志，我已亲自核实全部版本、步骤与日志。"
+          required: true

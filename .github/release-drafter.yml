@@ -1,0 +1,77 @@
+name-template: 'Obsidian Prism v$RESOLVED_VERSION'
+tag-template: 'v$RESOLVED_VERSION'
+change-template: '- $TITLE (#$NUMBER) @$AUTHOR'
+
+categories:
+  - title: 'Breaking Changes & Architecture / 架构与重大变更'
+    labels:
+      - 'breaking'
+      - 'breaking-change'
+
+  - title: 'Performance & 300Hz Optimizations / 性能减负与 300Hz 优化'
+    labels:
+      - 'performance'
+
+  - title: 'Features & Channels / 新功能与按需通道'
+    labels:
+      - 'type/enhancement'
+      - 'enhancement'
+      - 'area/channels'
+      - 'area/ui'
+
+  - title: 'Bug Fixes & Host Compatibility / 缺陷修复与宿主兼容'
+    labels:
+      - 'type/bug'
+      - 'bug'
+      - 'host-compat'
+      - 'area/daemon'
+      - 'area/installer'
+
+  - title: 'Localization (9 Locales) / 多语种本地化'
+    labels:
+      - 'area/i18n'
+
+  - title: 'Documentation & Governance / 文档与社区治理'
+    labels:
+      - 'type/docs'
+      - 'documentation'
+
+  - title: 'Maintenance & CI / 工程维护与门禁'
+    labels:
+      - 'type/chore'
+      - 'chore'
+
+exclude-labels:
+  - 'skip-changelog'
+  - 'status/duplicate'
+  - 'status/invalid'
+
+version-resolver:
+  major:
+    labels:
+      - 'breaking'
+      - 'breaking-change'
+  minor:
+    labels:
+      - 'type/enhancement'
+      - 'enhancement'
+  patch:
+    labels:
+      - 'type/bug'
+      - 'bug'
+      - 'performance'
+      - 'host-compat'
+      - 'type/docs'
+      - 'type/chore'
+  default: patch
+
+template: |
+  ## What's Changed / 本次更新
+
+  $CHANGES
+
+  ## Contributors / 贡献者
+
+  $CONTRIBUTORS
+
+  **Full Changelog**: https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...v$RESOLVED_VERSION

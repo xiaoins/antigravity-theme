@@ -1,0 +1,39 @@
+title: "[Showcase] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Show & Tell / 壁纸、主题与桌宠视觉搭配展示**
+        > Share your favorite Obsidian Prism setup — 4-tier optical themes, custom static/video wallpapers, Dual Mascot (Clawd / Mini-Crabs) towers, or clean studio layouts!
+        > 欢迎晒出你的 Obsidian Prism 搭配——四套光学配色、自定义动静态壁纸、像素伙伴叠叠乐或工作台布局！
+        >
+        > *Reminder: Please blur or crop out private workspace paths, secrets, or sensitive conversation text before uploading screenshots.* / *提醒：上传截图前请遮挡工作区私密路径与敏感对话内容。*
+
+  - type: dropdown
+    id: theme_preset
+    attributes:
+      label: Theme & Preset / 主题与配色预设
+      options:
+        - Obsidian (深空黑曜 - Dark)
+        - Warm Charcoal (暖炭玄岩 - Dark)
+        - Crystal Daylight (白昼冷晶 - Light)
+        - Alabaster (暖白画册 - Light)
+        - Auto / Custom Mix (跟随系统或自定义)
+    validations:
+      required: true
+
+  - type: textarea
+    id: setup_notes
+    attributes:
+      label: Setup Notes & Sanitized Config / 搭配心得与脱敏配置
+      description: Share your wallpaper overlay opacity, mascot setup, font choices, or sanitized exported JSON snippet. / 欢迎分享壁纸蒙版透明度、桌宠配置、字体偏好或脱敏后的配置片段。
+    validations:
+      required: true
+
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or Demo Clips / 截图或演示片段
+      description: Drag and drop screenshots or short clips here! / 可直接拖入截图或短演示视频！
+    validations:
+      required: false

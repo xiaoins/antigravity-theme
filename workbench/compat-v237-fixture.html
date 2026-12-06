@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" class="overlay-scrollbars">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity 2.37.0 — Sanitized Host DOM Fixture</title>
+</head>
+<body class="theme-standalone dark" data-agy-theme="dark">
+  <div class="agy-app-root">
+    <!-- Titlebar -->
+    <header data-testid="title-menu-bar">
+      <button type="button" data-testid="title-menu-bar-item">Antigravity</button>
+      <button type="button" data-testid="title-menu-bar-item">Workspace</button>
+      <button type="button" data-testid="title-menu-bar-item">View</button>
+      <button type="button" data-testid="title-menu-bar-item">Window</button>
+    </header>
+
+    <!-- Main Split Shell -->
+    <div data-testid="sidebar-split" class="agy-shell">
+      <!-- Left Sidebar -->
+      <aside aria-label="Primary Sidebar">
+        <div data-testid="sidebar-navigation-items">
+          <button type="button" data-testid="new-conversation-button">New Conversation</button>
+          <button type="button" data-testid="automations-button">Automations</button>
+          <button type="button" data-testid="sidebar-search-button" aria-label="Search">Search</button>
+        </div>
+        <div data-testid="pinned-section-header">Pinned Conversations</div>
+        <div data-testid="project-header">sample-workspace</div>
+        <div data-testid="conversation-list-sidebar">
+          <div data-testid="conversation-row-sidebar" data-selected="true">
+            <span>Refactor compatibility probe fixture</span>
+          </div>
+          <div data-testid="conversation-row-sidebar">
+            <span>Audit selector drift checks</span>
+          </div>
+        </div>
+        <button type="button" data-testid="settings-button">Settings</button>
+      </aside>
+
+      <div data-testid="sidebar-sash"></div>
+
+      <!-- Aux Split & Main Content -->
+      <div data-testid="aux-pane-split">
+        <main data-testid="main-content-body">
+          <div data-testid="pane-titlebar-toolbar">
+            <span data-testid="breadcrumb-segment">sample-workspace</span>
+            <span data-testid="breadcrumb-segment">Refactor compatibility probe fixture</span>
+            <button type="button" data-testid="toggle-aux-sidebar" title="Toggle Terminal">Terminal</button>
+            <button type="button" data-testid="titlebar-more-actions" title="More actions">More</button>
+            <button type="button" data-testid="toggle-overview-panel" title="Toggle Overview">Overview</button>
+          </div>
+
+          <div data-testid="overview-panel-host">
+            <!-- Conversation Stream (v2.37.0) -->
+            <section data-testid="conversation-view" data-cascade-id="conv-v237-sanitized">
+              <div data-testid="autoscroll-viewport" data-ag-autoscroll="true" data-radix-scroll-area-viewport>
+                <button type="button" data-testid="load-older-messages-button">Load older messages</button>
+                <div data-testid="system-message-row">Session started</div>
+
+                <div data-testid="user-message">
+                  <div data-testid="user-message-bubble">
+                    <div data-testid="user-message-content">Verify Antigravity 2.37.0 DOM selectors and overview rows.</div>
+                  </div>
+                </div>
+
+                <div data-testid="ask-question-entry-readonly">
+                  <span>Question answered</span>
+                  <span>Confirmed read-only probe scope</span>
+                </div>
+
+                <div data-testid="assistant-message">
+                  <button type="button" data-testid="thinking-collapsible-trigger" aria-expanded="false">
+                    <span>Thought for 12s</span>
+                  </button>
+                  <div data-testid="tool-group-collapsible">
+                    <button type="button" data-testid="step-plan-chip">3/4 steps</button>
+                  </div>
+                  <button type="button" data-testid="worked-for-collapsible">
+                    <span>Worked for 13m</span>
+                  </button>
+                  <div data-testid="planner-response-text">
+                    <p>Read-only DOM anchor inspection completed with zero side effects.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Composer & v2.37.0 Footer (.agy-composer-footer + input-box-bottom-toolbar) -->
+              <div class="surface-composer-card">
+                <div data-testid="agent-input-box" contenteditable="true" role="textbox" aria-placeholder="Ask anything, @ to mention, / for actions"></div>
+                <div class="agy-composer-footer" data-testid="input-box-bottom-toolbar">
+                  <button type="button" data-testid="model-selector-trigger" aria-haspopup="listbox" aria-expanded="true">
+                    <span>Gemini 4 Neon</span>
+                  </button>
+                  <button type="button" data-testid="permissions-selector-trigger" aria-haspopup="menu" aria-label="Agent permissions preset selector, current: Turbo">
+                    <span>Turbo</span>
+                  </button>
+                  <button type="button" data-testid="side-question-toolbar-button" aria-label="Ask side question (/btw)" title="Ask a quick question (/btw)">
+                    <span>/btw</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Overview Panel (including overview-panel-row-terminal & v2.37.0 rows) -->
+            <aside data-testid="overview-panel-host-sibling">
+              <div data-testid="overview-panel">
+                <div class="agy-hover-label">Overview</div>
+                <button type="button" data-testid="overview-panel-customize-trigger" title="Customize Overview">Customize</button>
+                <button type="button" data-testid="overview-panel-row-review">Review</button>
+                <button type="button" data-testid="overview-panel-row-review-detail">Review Detail</button>
+                <button type="button" data-testid="overview-panel-row-files">Files</button>
+                <button type="button" data-testid="overview-panel-row-terminal">Terminal</button>
+                <button type="button" data-testid="overview-panel-row-plugins">Plugins</button>
+                <a href="#pr-sample" data-testid="overview-decorator-row">Sample Pull Request #1</a>
+                <div>
+                  <span>Background Tasks</span>
+                  <button type="button" data-testid="background-task-row">Sample task running</button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </main>
+
+        <!-- Plugin Sidecar Iframe Stub (zero network) -->
+        <aside aria-label="Plugin Sidecar">
+          <iframe data-testid="sidecar-iframe" src="plugin://sample.extension/panel.html" title="Sample Extension Sidecar"></iframe>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Radix Popper Portal: Model Selector Panel & Hover Card -->
+  <div data-radix-popper-content-wrapper>
+    <div data-testid="model-selector-panel" role="listbox" aria-label="Select Model">
+      <div data-testid="model-selector-effort-group" role="group">
+        <button type="button" data-testid="model-selector-effort-option" data-effort="high">High</button>
+        <button type="button" data-testid="model-selector-effort-option" data-effort="xhigh">Extra High</button>
+      </div>
+    </div>
+  </div>
+
+  <div data-radix-popper-content-wrapper>
+    <div data-testid="hover-card-content" role="tooltip">Model capability summary</div>
+  </div>
+</body>
+</html>

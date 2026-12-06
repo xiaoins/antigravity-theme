@@ -1,0 +1,58 @@
+name: Feature Request / 功能建议
+description: Propose a new capability, Ch18+ channel, or optical refinement after checking ROADMAP / 阅读路线图与讨论区后提交功能提案
+title: "[Feat] "
+labels: ["type/enhancement", "status/needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Before You Propose / 提交提案前必读**
+        > 0. **Check Freeze Zones & Live Board First / 先核对冻结区与动态看板**: Review **Current Construction & Freeze Zones** (incl. `Ch9` `settings-panel.js` feature freeze & `prismDock` consolidation) and the **`Ch18+` Reserved Slot Table** in [`docs/ROADMAP.md`](https://github.com/RMvdesi/obsidian-prism/blob/main/docs/ROADMAP.md), plus live updates in [GitHub Discussions #205](https://github.com/RMvdesi/obsidian-prism/discussions/205). *(动手前请先核对施工冻结区、`Ch18+` 槽位预留表及 Discussions `#205` 动态进展。)*
+        > 1. Please read [`docs/ROADMAP.md`](https://github.com/RMvdesi/obsidian-prism/blob/main/docs/ROADMAP.md) first (including **Non-Goals** and **`Ch18+` channel reservation rules**). `v1.0.9` is an architecture-transition and backlog-settlement cycle; all new features must reserve a slot via Issue/RFC first. / 请先阅读 [`docs/ROADMAP.md`](https://github.com/RMvdesi/obsidian-prism/blob/main/docs/ROADMAP.md)（含 Non-Goals 与 `Ch18+` 通道预约规则；`v1.0.9` 为架构转轨与清旧账周期，新功能须先通过 Issue/RFC 领号）。
+        > 2. For early-stage ideas or open-ended brainstorming, please discuss in [GitHub Discussions (`Ideas`)](https://github.com/RMvdesi/obsidian-prism/discussions/categories/ideas) first before investing time in large code changes. / 早期想法请先移步 [GitHub Discussions (`Ideas`)](https://github.com/RMvdesi/obsidian-prism/discussions/categories/ideas) 预沟通，避免盲目开发大 PR 撞号。
+
+  - type: textarea
+    id: problem_generality
+    attributes:
+      label: Real Pain Point & Generality / 真实痛点与普遍性说明
+      description: What real problem does this solve, and why does it benefit most Obsidian Prism users rather than a narrow niche preference? / 解决什么真实痛点？为什么这对多数用户具有普遍价值，而非个人小众偏好？
+    validations:
+      required: true
+
+  - type: dropdown
+    id: channel_scope
+    attributes:
+      label: Does This Require a New `Ch18+` Channel or `> 3` Files? / 是否涉及 `Ch18+` 新通道或 `> 3` 文件改动？
+      description: "Important: Any feature touching `> 3` files or adding a `Ch18+` channel MUST reserve a slot here BEFORE opening a PR. Unaligned large PRs will be paused. / 提醒：改动 >3 文件或新增 `Ch18+` 按需通道须先在此领号批准，未对齐直接提交的大 PR 将暂停评审。"
+      options:
+        - "No — Small refinement / compat / docs improvement (<= 3 files) / 否，轻量改进（<= 3 文件）"
+        - "Yes — Requires a new Ch18+ on-demand channel (requesting slot reservation) / 是，需新增 Ch18+ 按需通道（申请领号）"
+        - "Unsure — Needs maintainer triage / 不确定，需维护者评估"
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed_design
+    attributes:
+      label: Proposed Design & Isolation Budget / 建议方案与按需隔离设计
+      description: How should it work while staying off=`0 B`, keeping Channel 1 untouched, and respecting 300Hz motion/backdrop rules? / 请说明交互设计，以及如何保证开关关闭时 `0 B`、不入侵 Channel 1 且遵守 300Hz 体验红线。
+    validations:
+      required: true
+
+  - type: textarea
+    id: compatibility_notes
+    attributes:
+      label: Compatibility & Scope Notes / 兼容性与边界补充
+      description: Interactions with light/dark presets, 9 locales (`tr` included, 0 CJK in non-CJK), reduced motion, or host updates. / 与深浅主题、9 语种、减弱动画或宿主更新的兼容考量。
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission Confirmation / 提交前确认
+      options:
+        - label: I have read `docs/ROADMAP.md` (including Non-Goals and `Ch18+` reservation rules) and confirmed this does not violate Non-Goals. / 我已阅读 `docs/ROADMAP.md`（含 Non-Goals 与 `Ch18+` 领号规则），确认不触及明确不做的边界。
+          required: true
+        - label: I have read `.github/AI_POLICY.md` and understand the AI disclosure and human comprehension rules if contributing a PR. / 我已阅读 `.github/AI_POLICY.md`，理解若后续提交 PR 须如实披露 AI 使用并能脱离 AI 解释全部代码。
+          required: true

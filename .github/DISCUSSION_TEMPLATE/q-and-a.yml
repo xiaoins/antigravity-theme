@@ -1,0 +1,49 @@
+title: "[Q&A] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Quick Tips Before Asking / 提问前重要提示**
+        > 1. **Antivirus False Positive (e.g. Kaspersky) / 杀毒软件误报（如卡巴斯基）**：If the `.exe` installer is flagged or blocked, use the **`.exe`-free Node CLI** (`npm run install:plugin` or `node inject.js`) instead — zero native binary triggers. / 若 `.exe` 安装器被误报拦截，请直接使用**免 `.exe` 的 Node CLI 源码安装**（`npm run install:plugin` 或 `node inject.js`）。
+        > 2. **Run Commands Yourself / 请在本地终端自行执行命令**：Please run the installer or CLI commands directly in your own terminal. **Do NOT ask Antigravity's built-in AI agent to install or inject itself**, as self-injection inside an active agent session can cause file locks or sandbox errors. / **切勿让 Antigravity 内置 AI 代理替你安装/注入它自己**，请在系统终端中自行运行安装器或命令。
+        > 3. **Security / 安全提醒**：Never paste API keys, tokens, or private internal URLs. / 切勿粘贴明文密钥、令牌或内网地址。
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System / 操作系统
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install_method
+    attributes:
+      label: Installation Method / 安装方式
+      options:
+        - Installer (Windows .exe / macOS .dmg / Linux tarball)
+        - Node CLI (npm run install:plugin / node inject.js)
+        - Git Sync
+    validations:
+      required: true
+
+  - type: input
+    id: versions
+    attributes:
+      label: Obsidian Prism & Antigravity Versions / 版本信息
+      placeholder: "e.g. Obsidian Prism v1.0.8-beta.6 / Antigravity 2.35.2"
+    validations:
+      required: true
+
+  - type: textarea
+    id: question_details
+    attributes:
+      label: Question & Sanitized Details / 问题描述与脱敏日志
+      description: Describe what you tried and what happened. Include sanitized terminal output if relevant. / 描述你的操作步骤、疑问及脱敏后的终端输出。
+    validations:
+      required: true

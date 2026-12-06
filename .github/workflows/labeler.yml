@@ -1,0 +1,127 @@
+name: PR Path Labeler
+
+# Root cause fix (Run 47535006462):
+# GitHub restricts `pull_request_target` on public repositories by default ("To allow the event
+# trigger, configure an Actions policy"), causing 100% `startup_failure` without org/repo policy
+# overrides. Switching to `workflow_run` after the read-only `CI` workflow completes runs on the
+# trusted base branch without requiring `pull_request_target` or checking out untrusted PR code.
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: labeler-${{ github.event.workflow_run.pull_requests[0].number || format('{0}-{1}', github.event.workflow_run.head_repository.id, github.event.workflow_run.head_branch) }}
+  cancel-in-progress: true
+
+jobs:
+  label:
+    name: Apply Area & Type Labels
+    if: github.event.repository.private == false && github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      # Zero-checkout policy: resolve PR number via read-only REST API using env vars (no `${{ ... }}` in `run:`)
+      # so fork PRs (where `workflow_run.pull_requests` is empty) and same-repo PRs both resolve safely.
+      - name: Resolve open PR number
+        id: resolve-pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          API_URL: ${{ github.api_url }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          EVENT_PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+        shell: bash
+        run: |
+          node <<'EOF'
+          const fs = require('node:fs');
+          const outFile = process.env.GITHUB_OUTPUT;
+          const writePrNumber = (num) => {
+            if (outFile) fs.appendFileSync(outFile, `pr_number=${num || ''}\n`, 'utf8');
+          };
+
+          const sha = String(process.env.HEAD_SHA || '').trim();
+          const repo = String(process.env.REPO || '').trim();
+          const apiUrl = String(process.env.API_URL || 'https://api.github.com').replace(/\/+$/, '');
+          const token = String(process.env.GH_TOKEN || '').trim();
+          const eventPrRaw = String(process.env.EVENT_PR_NUMBER || '').trim();
+
+          if (!repo || !token) {
+            writePrNumber('');
+            process.exit(0);
+          }
+
+          const headers = {
+            Accept: 'application/vnd.github+json',
+            Authorization: `Bearer ${token}`,
+            'X-GitHub-Api-Version': '2022-11-28',
+            'User-Agent': 'obsidian-prism-labeler',
+          };
+
+          (async () => {
+            if (/^\d+$/.test(eventPrRaw) && Number(eventPrRaw) > 0) {
+              try {
+                const res = await fetch(`${apiUrl}/repos/${repo}/pulls/${eventPrRaw}`, { headers });
+                if (res.ok) {
+                  const pr = await res.json();
+                  if (
+                    pr &&
+                    pr.state === 'open' &&
+                    Number.isInteger(pr.number) &&
+                    pr.number > 0 &&
+                    (!/^[0-9a-f]{40,64}$/i.test(sha) || pr.head?.sha === sha)
+                  ) {
+                    writePrNumber(String(pr.number));
+                    return;
+                  }
+                }
+              } catch (err) {
+                console.warn(`pulls/${eventPrRaw} lookup failed: ${err?.message || err}`);
+              }
+              writePrNumber('');
+              return;
+            }
+
+            if (/^[0-9a-f]{40,64}$/i.test(sha)) {
+              try {
+                const res = await fetch(`${apiUrl}/repos/${repo}/commits/${sha}/pulls?per_page=20`, { headers });
+                if (res.ok) {
+                  const list = await res.json();
+                  const open = (Array.isArray(list) ? list : []).filter(
+                    (p) => p && p.state === 'open' && Number.isInteger(p.number) && p.number > 0
+                  );
+                  const shaMatches = open.filter((p) => p.head?.sha === sha);
+                  const baseMatches = shaMatches.filter((p) => p.base?.repo?.full_name === repo);
+                  const matched = baseMatches.length === 1 ? baseMatches[0] : shaMatches.length === 1 ? shaMatches[0] : null;
+                  if (matched) {
+                    writePrNumber(String(matched.number));
+                    return;
+                  }
+                  if (shaMatches.length > 1) {
+                    console.warn(`Ambiguous open PRs (${shaMatches.length}) matching head sha ${sha}; skipping labeler`);
+                  }
+                }
+              } catch (err) {
+                console.warn(`commits/${sha}/pulls lookup failed: ${err?.message || err}`);
+              }
+            }
+
+            writePrNumber('');
+          })();
+          EOF
+
+      - name: Run actions/labeler
+        if: steps.resolve-pr.outputs.pr_number != ''
+        uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        with:
+          repo-token: '${{ secrets.GITHUB_TOKEN }}'
+          configuration-path: '.github/labeler.yml'
+          pr-number: '${{ steps.resolve-pr.outputs.pr_number }}'
+          sync-labels: true
