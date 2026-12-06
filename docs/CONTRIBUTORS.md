@@ -6,6 +6,17 @@
 
 ---
 
+## Maintainers / 本仓库维护者
+
+> 本仓库（[xiaoins/antigravity-theme](https://github.com/xiaoins/antigravity-theme)）是 Obsidian Prism 的定制维护版，由以下成员共同维护：
+
+| Role / 角色 | Contributor / 贡献者 | Scope / 职责 |
+|---|---|---|
+| Maintainer / 项目维护 | **[@xiaoins](https://github.com/xiaoins)** | 主题定制、版本维护、安装与发布 |
+| Co-development (AI) / 联合开发 | **Claude (Anthropic)** | 代码审查、门禁适配、文档与发布自动化 |
+
+---
+
 ## Code Contributors / 代码贡献者（Pull Requests）
 
 > 以下社区开发者已通过合并 PR 与 `Co-authored-by` 署名直接参与 Obsidian Prism 核心代码演进：

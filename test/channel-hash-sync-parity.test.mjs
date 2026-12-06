@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
@@ -12,6 +13,13 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(import.meta.dirname, '..');
 const VENDOR_DOCK_DIR = path.join(ROOT, 'vendor', 'prism-dock');
 const cdp = require(path.join(ROOT, 'cdp.js'));
+
+// custom.css is user-owned runtime data; hash/budget checks measure shipped channel code only.
+const EMPTY_CUSTOM_CSS_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'op-hash-custom-css-'));
+fs.writeFileSync(path.join(EMPTY_CUSTOM_CSS_ROOT, 'custom.css'), '');
+test.after(() => {
+  try { fs.rmSync(EMPTY_CUSTOM_CSS_ROOT, { recursive: true, force: true }); } catch {}
+});
 
 const {
   extractTargetCodeHash,
@@ -243,7 +251,7 @@ test('1. All 26 CHANNEL_REGISTRY channels (+ periodicStub & mascotBondCore) extr
   const exprById = new Map();
   for (const ch of cdp.CHANNEL_REGISTRY) {
     assert.equal(ch.shouldEnable(ALL_ENABLED_CFG), true, `Channel ${ch.id} should be enabled under ALL_ENABLED_CFG`);
-    const expr = String(ch._buildForReport(ALL_ENABLED_CFG, { noDiskCache: true }) || '');
+    const expr = String(ch._buildForReport(ALL_ENABLED_CFG, { noDiskCache: true, customCssRootDir: EMPTY_CUSTOM_CSS_ROOT }) || '');
     assert.ok(expr.length > 0, `Channel ${ch.id} must build non-empty expression`);
     const bytes = Buffer.byteLength(expr, 'utf8');
     assert.ok(bytes <= ch.budgetBytes, `Channel ${ch.id} (${bytes} B) must remain <= ${ch.budgetBytes} B`);

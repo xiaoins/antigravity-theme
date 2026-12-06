@@ -16,6 +16,8 @@ Dual dark / light themes · spring motion choreography · 512K context vial · r
 
 **Developed and maintained by xiaoins & Claude**
 
+> 中文主页 / Chinese home: [./README.md](./README.md) · [./docs/README.zh-CN.md](./docs/README.zh-CN.md)
+
 [Install](#install) · [Preview](#preview) · [Credits](#credits--license)
 
 </div>

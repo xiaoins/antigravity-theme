@@ -64,6 +64,7 @@
 - **弹簧动效编排**：统一 4 级弹簧编舞，高频交互零布局抖动（零降级性能模式）。
 - **512K 上下文胶囊**：输入框旁实时显示上下文占用，展开可查看 5 小时 / 每周配额预测与缓存命中率。
 - **推理强度滑杆**：模型菜单内置星空滑杆，Orchestrator 模式下切换为折射水晶样式。
+- **思考链翻译与一键诊断**：实时翻译思考过程（沉浸式 / 双语堆叠），内置 1-Click Diagnose 一键诊断。
 - **模型选择器**：默认 2D 平面周期表（低开销、零常驻 WebGL），可切换 3D 键盘模式。
 - **多语言界面**：内置 `zh-CN`、`zh-TW`、`en`、`ja`、`ko`、`es`、`fr`、`de`、`tr` 共 9 种界面语言。
 - **壁纸 / 聊天工作区（Beta）**：静态图片与 MP4/WebM 视频壁纸、独立聊天工作区、侧栏浏览器与内联 Diff 预览。
@@ -90,6 +91,10 @@ node tools/install-plugin.cjs --install
 
 # 3. 完全退出并重新启动 Antigravity
 ```
+
+安装后可用 `node tools/install-plugin.cjs --status` 查看插件同步状态。
+
+> **Do NOT use `npm run inject`** 作为安装方式——注入脚本只负责调试时的单次注入，正式安装请始终使用上面的安装器命令。
 
 安装器会执行以下操作：
 
@@ -157,7 +162,16 @@ npm run install:plugin      # 同步安装到 Antigravity
 ### 上游项目
 
 - **原始项目**：[RMvdesi / Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) · `Copyright (C) 2026 RMvdesi`
-- **上游开源组件**：`0DNANCY/agy-claude-style`、`ATtacK030130/antigrative-dashboard`、`LLYSH-HANNARI/antigravity-Codex-Claude-effort-slider`、`yiheng8023/antigravity-chinese` 等，完整清单与 MIT 许可证原文见 [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)。
+- **上游开源组件**（完整清单与 MIT 许可证原文见 [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)）：
+  - [0DNANCY/agy-claude-style](https://github.com/0DNANCY/agy-claude-style)
+  - [ATtacK030130/antigrative-dashboard](https://github.com/ATtacK030130/antigrative-dashboard)
+  - [LLYSH-HANNARI/antigravity-Codex-Claude-effort-slider](https://github.com/LLYSH-HANNARI/antigravity-Codex-Claude-effort-slider)
+  - [yiheng8023/antigravity-chinese](https://github.com/yiheng8023/antigravity-chinese)
+  - [Nwflower/dsh-claude-style](https://github.com/Nwflower/dsh-claude-style)
+  - [Microqian2th/dsh-codex-effort-slider](https://github.com/Microqian2th/dsh-codex-effort-slider)
+  - [mobius/dsh-performance-slider](https://github.com/mobius/dsh-performance-slider)
+  - [claudenoshujin/claude-web](https://github.com/claudenoshujin/claude-web)
+  - [wp3171216237/dsh-TUI](https://github.com/wp3171216237/dsh-TUI)
 
 ### 许可证
 
@@ -166,3 +180,5 @@ npm run install:plugin      # 同步安装到 Antigravity
 ### 免责声明
 
 本项目为独立开源项目，与 Google LLC 无隶属或背书关系。「Antigravity」与「Google」为 Google LLC 的商标或产品名称，仅作兼容性描述之用。
+
+> Obsidian Prism is an independent open-source project and is not affiliated with or endorsed by Google LLC.

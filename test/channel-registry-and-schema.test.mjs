@@ -13,6 +13,13 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(import.meta.dirname, '..');
 const cdp = require(path.join(ROOT, 'cdp.js'));
 
+// custom.css is user-owned runtime data; budget checks measure shipped channel code only.
+const EMPTY_CUSTOM_CSS_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'op-reg-custom-css-'));
+fs.writeFileSync(path.join(EMPTY_CUSTOM_CSS_ROOT, 'custom.css'), '');
+test.after(() => {
+  try { fs.rmSync(EMPTY_CUSTOM_CSS_ROOT, { recursive: true, force: true }); } catch {}
+});
+
 const LEGACY_CDP_EXPORTS = [
   'STYLE_ID', 'LEGACY_STYLE_ID', 'PLUGIN_VERSION',
   'SETTING_BINDING', 'LEGACY_SETTING_BINDING', 'OMNI_BINDING', 'SIDEBAR_BINDING',
@@ -369,7 +376,7 @@ test('CHANNEL_REGISTRY contract covers all 16 delayed/on-demand channels with va
     composerDrafts: 'on',
     hostPerf: 'on',
   };
-  const newOnReport = cdp.getChannelBudgetReport(newOnCfg, { noDiskCache: true });
+  const newOnReport = cdp.getChannelBudgetReport(newOnCfg, { noDiskCache: true, customCssRootDir: EMPTY_CUSTOM_CSS_ROOT });
   for (const id of ['mascotBond', 'sidePanelVtabs', 'customAssets', 'promptEnhancer', 'contextGuard', 'composerDrafts', 'hostPerf']) {
     const row = newOnReport.channels.find((c) => c.id === id);
     assert.equal(row.enabled, true, `${id} should be enabled`);

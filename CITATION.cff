@@ -6,6 +6,10 @@ abstract: "Modular optical UI themes, split-rate WebGL2 rendering, host workbenc
 authors:
   - name: "RMvdesi"
     website: "https://github.com/RMvdesi"
+  - name: "xiaoins"
+    website: "https://github.com/xiaoins"
+  - name: "Claude (Anthropic)"
+    website: "https://claude.ai"
 version: 1.0.9-beta.5
 date-released: "2026-11-28"
 license: GPL-3.0-only
