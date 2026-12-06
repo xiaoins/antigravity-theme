@@ -303,6 +303,8 @@ test('Law 2: Module size & monolith ratchet (new files <= 800 lines / 40 KB; leg
   const violations = [];
   for (const f of ALL_FILES) {
     if (!/\.(?:mjs|cjs|js|css|cs|swift)$/.test(f) || f.startsWith('test/')) continue;
+    // custom.css is user-owned customization data deployed by the installer, not a shipped module.
+    if (f === 'custom.css') continue;
     const buf = fs.readFileSync(path.join(ROOT, f));
     const lines = buf.toString('utf8').split(/\r?\n/).length;
     const bytes = buf.length;

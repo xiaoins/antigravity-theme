@@ -9,7 +9,7 @@
 暗黑 / 明亮双主题 · 弹簧动效编排 · 512K 上下文胶囊 · 推理强度滑杆 · 娘化形象自定义
 
 <p>
-  <img src="https://img.shields.io/badge/Version-1.0.9--beta.5-0f172a?style=flat-square" alt="Version" />
+  <img src="https://img.shields.io/badge/Version-1.0.9--beta.5-0f172a?style=flat-square" alt="Version 1.0.9-beta.5" />
   <img src="https://img.shields.io/badge/License-GPL--3.0-2563eb?style=flat-square" alt="License: GPL-3.0" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-1e293b?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/Antigravity-Plugin-3186ff?style=flat-square" alt="Antigravity Plugin" />
@@ -30,6 +30,29 @@
 | [<img src="assets/screenshots/dark.webp" alt="暗黑主题预览" />](assets/screenshots/dark.webp) | [<img src="assets/screenshots/light.webp" alt="明亮主题预览" />](assets/screenshots/light.webp) |
 
 > 点击图片可查看原图。截图中的工作区与对话均为示例数据。
+
+<details>
+<summary>更多截图</summary>
+
+<img src="assets/screenshots/hero-dark.webp" width="100%" alt="Obsidian Prism v1.0.9-beta.5 showcase" />
+
+</details>
+
+---
+
+## 版本与技术信息
+
+**Obsidian Prism (`v1.0.9-beta.5`)** · 插件目录：`obsidian-prism@1.0.9-beta.5`
+
+```bibtex
+@software{obsidian_prism,
+  title   = {Obsidian Prism},
+  author  = {RMvdesi and xiaoins and Claude},
+  version = {1.0.9-beta.5},
+  license = {GPL-3.0-only},
+  url     = {https://github.com/xiaoins/antigravity-theme}
+}
+```
 
 ---
 

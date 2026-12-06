@@ -1,6 +1,7 @@
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -8,6 +9,13 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const cdp = require(path.join(ROOT, 'cdp.js'));
+
+// custom.css is user-owned runtime data; measure shipped channel code against an empty override.
+const EMPTY_CUSTOM_CSS_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'op-gate-custom-css-'));
+fs.writeFileSync(path.join(EMPTY_CUSTOM_CSS_ROOT, 'custom.css'), '');
+after(() => {
+  try { fs.rmSync(EMPTY_CUSTOM_CSS_ROOT, { recursive: true, force: true }); } catch {}
+});
 
 const CH1_HARD_LIMIT = 450000;
 const BRIDGE_HARD_LIMIT = 36864;
@@ -118,7 +126,7 @@ test('Law 4+: Declarative CHANNEL_REGISTRY multi-channel payloads stay within pe
     composerDrafts: 'on',
     hostPerf: 'on',
   };
-  const report = cdp.getChannelBudgetReport(allEnabledCfg, { noDiskCache: true });
+  const report = cdp.getChannelBudgetReport(allEnabledCfg, { noDiskCache: true, customCssRootDir: EMPTY_CUSTOM_CSS_ROOT });
   assert.equal(report.ok, true, `Over-budget channels: ${report.overBudgetChannels.join(', ')}`);
   const lines = [];
   for (const ch of report.channels) {
@@ -151,7 +159,7 @@ test('Law 4+: Declarative CHANNEL_REGISTRY multi-channel payloads stay within pe
     composerDrafts: 'off',
     hostPerf: 'off',
   };
-  const offReport = cdp.getChannelBudgetReport(offloadedDisabledCfg, { noDiskCache: true });
+  const offReport = cdp.getChannelBudgetReport(offloadedDisabledCfg, { noDiskCache: true, customCssRootDir: EMPTY_CUSTOM_CSS_ROOT });
   for (const id of ['telemetry', 'effortSlider', 'workbenchEnhancer', 'contextMenu', 'projectPartitions', 'visualAccents', 'sidePanelVtabs', 'customAssets', 'promptEnhancer', 'contextGuard', 'composerDrafts', 'hostPerf']) {
     const ch = cdp.findChannel(id);
     assert.ok(ch, `Offloaded channel ${id} must be registered`);
