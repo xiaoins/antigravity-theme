@@ -15,7 +15,12 @@
   <img src="https://img.shields.io/badge/Antigravity-Plugin-3186ff?style=flat-square" alt="Antigravity Plugin" />
 </p>
 
-**由 xiaoins 与 Claude 联合开发维护**
+<p>
+  <a href="https://github.com/xiaoins"><img src="https://img.shields.io/badge/Maintainer-xiaoins-181717?style=flat-square&logo=github&logoColor=white" alt="Maintainer: xiaoins" /></a>
+  <img src="https://img.shields.io/badge/Co--developer-Claude%20(Anthropic)-D97757?style=flat-square" alt="Co-developer: Claude (Anthropic)" />
+</p>
+
+**由 [xiaoins](https://github.com/xiaoins) 与 Claude (Anthropic) 联合开发维护**
 
 [安装](#安装) · [效果预览](#效果预览) · [功能特性](#功能特性) · [署名与许可](#署名与许可)
 

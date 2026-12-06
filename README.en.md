@@ -14,7 +14,12 @@ Dual dark / light themes · spring motion choreography · 512K context vial · r
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-1e293b?style=flat-square" alt="Platform" />
 </p>
 
-**Developed and maintained by xiaoins & Claude**
+<p>
+  <a href="https://github.com/xiaoins"><img src="https://img.shields.io/badge/Maintainer-xiaoins-181717?style=flat-square&logo=github&logoColor=white" alt="Maintainer: xiaoins" /></a>
+  <img src="https://img.shields.io/badge/Co--developer-Claude%20(Anthropic)-D97757?style=flat-square" alt="Co-developer: Claude (Anthropic)" />
+</p>
+
+**Developed and maintained by [xiaoins](https://github.com/xiaoins) & Claude (Anthropic)**
 
 > 中文主页 / Chinese home: [./README.md](./README.md) · [./docs/README.zh-CN.md](./docs/README.zh-CN.md)
 
